@@ -1,0 +1,8 @@
+﻿langgraph
+langchain-core
+langchain-text-splitters
+langchain-chroma
+chromadb
+fastembed
+langchain-ollama
+langchain-groq

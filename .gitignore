@@ -1,0 +1,7 @@
+﻿# data + build artefacts (re-created by running the script)
+mkdocs/
+chroma_mkdocs/
+results/graph.png
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
