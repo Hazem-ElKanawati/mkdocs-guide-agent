@@ -22,7 +22,7 @@ the copyright question."
 
 ## Numbers to have ready
 
-- 9 pages → **98 chunks**, median 1007 chars, max 1898 (~450 tokens)
+- 9 pages → **100 chunks**, median 954 chars, max 1898 (~450 tokens)
 - 768 dims, cosine, top-k = 4 in the tool
 - 2 tools, 4 graph nodes (remember, agent, tools, summarize)
 - 6 test questions: 2 docs-only, 1 time-only, 1 both, 1 no-tool, 1 unanswerable

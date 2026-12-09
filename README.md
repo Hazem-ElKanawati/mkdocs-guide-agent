@@ -66,7 +66,7 @@ navigation" needs exactly that section. The breadcrumb makes every chunk readabl
 (the model never sees the rest of the page), and it also adds the section title as searchable
 vocabulary. The size cap keeps the embedding focused: one idea per vector.
 
-Result on the real repo: **98 chunks from 9 pages**, median 1007 chars, max 1898.
+Result on the real repo: **100 chunks from the 9 user-guide pages**, median 954 chars, max 1898.
 
 *Trade-off:* headings are not always semantic (e.g. `## Project information` holds 20 options in
 `configuration.md`); those sections get split by size, so one chunk may contain several options.
@@ -127,12 +127,12 @@ FAISS (`IndexFlatIP`), pgvector (`<=>`) or Qdrant if this had to scale.
 Run `show_retrieval(q)` for the printed table: score, source file, section, snippet.
 Example (scores with `nomic-embed-text-v1.5`):
 
-| Question | Top-1 retrieval |
+| Question | Top-1 retrieval (real run, cosine relevance) |
 |---|---|
-| How do I add a page to the navigation? | `writing-your-docs.md` — *Writing your docs > Adding pages* |
-| How do I deploy my site to GitHub Pages? | `deploying-your-docs.md` — *Deploying your docs > GitHub Pages* |
-| Give me the `copyright` line … current year | `configuration.md` — *Project information > copyright* |
-| Does MkDocs support React components? | `configuration.md` / `customizing-your-theme.md` — low scores → "I don't know" |
+| How do I add a page to the navigation? | **0.684** `writing-your-docs.md` — *File layout > Configure Pages and Navigation* |
+| How do I deploy my site to GitHub Pages? | **0.807** `deploying-your-docs.md` — *Deploying your docs > GitHub Pages* |
+| Give me the `copyright` line … current year | **0.637** `configuration.md` — *Project information > copyright* |
+| Does MkDocs support React components? | **0.44–0.55** `choosing-your-theme.md` / `customizing-your-theme.md` → low scores, i.e. "not really" |
 
 ## Deliverable 6 — The agent
 

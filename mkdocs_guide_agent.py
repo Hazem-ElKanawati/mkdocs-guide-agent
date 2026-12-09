@@ -17,6 +17,15 @@ import os
 import sys
 import subprocess
 
+# Windows consoles default to cp1252 and crash on characters like ' ' (U+202F) that the
+# model happily emits. Force UTF-8 so printing an answer can never kill a run.
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 IN_COLAB = "google.colab" in sys.modules
 BACKEND = os.getenv("MK_BACKEND", "groq" if IN_COLAB else "ollama")
 
@@ -286,7 +295,7 @@ def get_time(timezone: str = "local") -> str:
                   or "local" for the machine's own time zone.
     """
     try:
-        now = datetime.now() if timezone.lower() in ("local", "", "none") \
+        now = datetime.now().astimezone() if timezone.lower() in ("local", "", "none") \
             else datetime.now(ZoneInfo(timezone))
     except Exception:
         return (f"Unknown time zone {timezone!r}. Use an IANA name like "
@@ -440,14 +449,17 @@ def ask(question: str, thread: str = "q", user: str = "demo", verbose: bool = Tr
                     trace["answer"] = m.content
 
     if verbose:
-        print("=" * 78)
-        print("Q:", question)
-        for c in trace["tool_calls"]:
-            print(f"  -> {c['tool']}({json.dumps(c['args'], ensure_ascii=False)})")
-            print(f"     <- {c.get('result', '(no result)')[:300]}")
-        if not trace["tool_calls"]:
-            print("  -> (no tool call)")
-        print("A:", trace["answer"])
+        try:
+            print("=" * 78)
+            print("Q:", question)
+            for c in trace["tool_calls"]:
+                print(f"  -> {c['tool']}({json.dumps(c['args'], ensure_ascii=False)})")
+                print(f"     <- {c.get('result', '(no result)')[:300]}")
+            if not trace["tool_calls"]:
+                print("  -> (no tool call)")
+            print("A:", trace["answer"])
+        except Exception as e:               # printing must never lose the trace
+            print("(could not print trace:", e, ")")
     return trace
 
 # %% [markdown]
