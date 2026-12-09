@@ -26,6 +26,15 @@ the copyright question."
 - 768 dims, cosine, top-k = 4 in the tool
 - 2 tools, 4 graph nodes (remember, agent, tools, summarize)
 - 6 test questions: 2 docs-only, 1 time-only, 1 both, 1 no-tool, 1 unanswerable
+- real scores: nav 0.684, deploy 0.807, copyright 0.637, react 0.444 (low = not in docs)
+
+## The story behind question 4 (have this ready)
+
+The copyright question took **3 searches**: "copyright mkdocs.yml" put `README.md` first (0.650),
+"copyright year mkdocs.yml" found Meta-Data (0.624), and only the bare query "copyright" hit
+`configuration.md > copyright` (0.663). Say: *"that's exactly why retrieval is a tool and not a
+fixed pipeline — the agent re-queried instead of answering from a bad chunk. The next fix is a
+reranker over the top-20."*
 
 ## Likely questions, short answers
 

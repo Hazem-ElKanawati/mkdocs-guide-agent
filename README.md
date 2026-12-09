@@ -47,6 +47,38 @@ Same code, same embedding model (`nomic-embed-text-v1.5`, ONNX instead of Ollama
 
 ---
 
+## Results — the actual run
+
+```
+llm: openai/gpt-oss-120b | embeddings: FastEmbedEmbeddings
+100 chunks from 9 pages | vectors in store: 100
+PASS time_only_no_search
+PASS both_tools_calls_time
+PASS both_tools_has_current_year
+PASS no_tool_no_calls
+```
+
+*(This run used a hosted Groq model for speed; `MK_BACKEND=ollama` swaps in `qwen3:4b-instruct`
+locally — the graph, the tools, the prompts and the retrieval are identical.)*
+
+| # | Question | Tools called | Answer (abridged) |
+|---|---|---|---|
+| 1 | How do I add a page to the navigation? | `search_mkdocs_docs("add a page to navigation mkdocs")` | `nav:` YAML block, "if you omit the title MkDocs uses the first heading", cites *Configure Pages and Navigation* |
+| 2 | How do I deploy my site to GitHub Pages? | `search_mkdocs_docs("deploy to GitHub Pages")` | `mkdocs gh-deploy`, project pages vs user pages, cites `deploying-your-docs.md` |
+| 3 | What's today's date? | `get_time("local")` — **no search** | "Wednesday, 9 December 2026" |
+| 4 | Copyright line with the current year | `get_time` → `search_mkdocs_docs` ×3 | `copyright: "© 2026 My Company"` — the current year came from the tool, not the model |
+| 5 | Hi, what can you help me with? | **no tool** | one-paragraph capability answer |
+| 6 | Does MkDocs support React components? | `search_mkdocs_docs` ×2 | "No … you can add a JS bundle via `extra_javascript`" |
+
+Full text in `results/traces.md`, machine-readable in `results/traces.json`, graph in `results/graph.png`.
+
+**Something the traces expose (good to have an answer ready):** question 4 needed *three* searches.
+The first query ("copyright mkdocs.yml") ranked `README.md` (0.650) above the right chunk
+(`configuration.md > copyright`, 0.663) — the retriever is noisy for one-word intents, and the
+**agent recovered by rephrasing** and finally querying just "copyright". A fixed `rag()` pipeline
+would have answered from `README.md` and been wrong; retrieval-as-a-tool fixed it. The proper
+next step would be a cross-encoder reranker over the top-20.
+
 ## Deliverable 1 — Chunking method
 
 **Structure-aware heading chunking with a breadcrumb and a size cap.**
