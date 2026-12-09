@@ -6,3 +6,5 @@ chromadb
 fastembed
 langchain-ollama
 langchain-groq
+mkdocs
+tzdata

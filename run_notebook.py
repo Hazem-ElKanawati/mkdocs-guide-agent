@@ -28,4 +28,9 @@ for i, cell in enumerate(nb.cells):
 
 nbformat.write(nb, NB)
 print(f"executed {len(nb.cells)} cells, {errors} errors ->", NB)
-sys.exit(1 if errors else 0)
+
+# Exit explicitly: jupyter_client's cleanup during interpreter shutdown can turn a clean run into
+# exit code 1, which would make a CI check report a failure for a notebook that ran fine.
+import os
+sys.stdout.flush()
+os._exit(1 if errors else 0)

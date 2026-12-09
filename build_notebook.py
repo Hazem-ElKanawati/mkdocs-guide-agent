@@ -23,10 +23,11 @@ def parse(path):
             return
         if kind == "markdown":
             body = "\n".join(re.sub(r"^# ?", "", l) for l in text.splitlines())
-            cells.append({"cell_type": "markdown", "metadata": {}, "source": body})
+            cells.append({"cell_type": "markdown", "metadata": {}, "id": f"c{len(cells)}",
+                          "source": body})
         else:
             cells.append({"cell_type": "code", "metadata": {}, "execution_count": None,
-                          "outputs": [], "source": text})
+                          "id": f"c{len(cells)}", "outputs": [], "source": text})
 
     for line in open(path, encoding="utf-8").read().splitlines():
         if line.startswith("# %%"):

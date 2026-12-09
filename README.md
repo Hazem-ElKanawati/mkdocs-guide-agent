@@ -39,6 +39,8 @@ ollama pull qwen3:4b-instruct     # chat
 ollama pull nomic-embed-text     # embeddings
 pip install -r requirements.txt
 python mkdocs_guide_agent.py      # or: jupyter notebook mkdocs_guide_agent.ipynb
+python audit.py                   # verifies chunking/cleaning/embeddings/DB, no LLM calls
+python run_notebook.py            # executes the .ipynb in a real kernel, embeds the outputs
 ```
 
 **Colab (no local install, ~3 min):** upload `mkdocs_guide_agent.ipynb`, set
@@ -51,7 +53,7 @@ Same code, same embedding model (`nomic-embed-text-v1.5`, ONNX instead of Ollama
 
 ```
 llm: openai/gpt-oss-120b | embeddings: FastEmbedEmbeddings
-100 chunks from 9 pages | vectors in store: 100
+108 chunks from 9 pages | vectors in store: 108
 PASS time_only_no_search
 PASS both_tools_calls_time
 PASS both_tools_has_current_year
@@ -98,7 +100,17 @@ navigation" needs exactly that section. The breadcrumb makes every chunk readabl
 (the model never sees the rest of the page), and it also adds the section title as searchable
 vocabulary. The size cap keeps the embedding focused: one idea per vector.
 
-Result on the real repo: **100 chunks from the 9 user-guide pages**, median 954 chars, max 1898.
+Result on the real repo: **108 chunks from all 9 pages**, median 929 chars, target 1800
+(max observed 1898 — the splitter keeps the trailing separator, so `size ≤ target` is a target, not
+a guarantee).
+
+**One page needed special handling.** `cli.md` contains nothing but a `::: mkdocs-click` macro: the
+real page is generated at build time from the CLI definition. After cleaning it is empty, so the
+whole "Command Line Interface" page would have been silently missing from the index — a real bug my
+audit caught. The fix: when no chunk comes from `cli.md`, the loader runs the CLI it documents
+(`mkdocs --help`, `mkdocs build --help`, `serve`, `gh-deploy`, `get-deps`, `new`) and indexes that
+output under the same source name. Now "does `mkdocs build --strict` fail on warnings?" is
+answerable, and `cli.md` contributes 8 chunks.
 
 *Trade-off:* headings are not always semantic (e.g. `## Project information` holds 20 options in
 `configuration.md`); those sections get split by size, so one chunk may contain several options.
@@ -202,11 +214,37 @@ the (truncated) tool result, and the final answer. Shape:
 The script ends with automated sanity checks: no search for the date question, `get_time` called
 for the copyright question, current year present in the answer, no tool for the greeting.
 
+## How this was verified
+
+`audit.py` replays load → clean → chunk → embed → store with **no LLM calls** and asserts every
+requirement against the real objects (not against prose in this README):
+
+```
+pages with zero chunks: none            PASS   (was: cli.md FAIL - fixed)
+chunks missing breadcrumb: 0            PASS
+chunks cut inside a code fence: 0       PASS
+html tags 31->0, links 5->0, jinja 8->0  PASS
+embedding dims: 768                     PASS
+Chroma count 108, hnsw:space=cosine      PASS
+get_time('Asia/Tokyo') / bad tz handled  PASS
+search_mkdocs_docs returns k=4 + score   PASS
+```
+
+`run_notebook.py` executes the notebook in a real IPython kernel: **27 cells, 0 errors**, outputs
+embedded. `mkdocs_guide_agent.py` itself ends with 4 behavioural assertions on the traces (correct
+tool chosen / not chosen), all PASS.
+
 ## Known limitations / what I would do next
 
+- **No clean relevance threshold.** Cosine scores are 0.63-0.81 for answerable questions but
+  0.44-0.55 for nonsense ("quantum chromodynamics lattice gauge"), so a fixed cutoff cannot separate
+  "wrong page" from "not in the docs" - always returning top-k plus a model instruction to say
+  "I don't know" is the pragmatic answer, and it did refuse correctly on the React question. A
+  cross-encoder reranker would give a score worth thresholding on.
 - `qwen3:4b-instruct` sometimes skips the search and answers from memory; the system prompt forbids
   it, but small models are unreliable → this is exactly why you need an **eval set** (same
-  questions × N runs, measure tool-choice accuracy).
+  questions × N runs, measure tool-choice accuracy). Even `gpt-oss-120b` at `temperature=0` answered
+  "No, but…" on one run and "I don't know." on the next.
 - Heading splitting can still separate a table from its caption; a Markdown-AST splitter
   (`markdown-it-py`) would fix that.
 - No reranker: a cross-encoder over the top-20 would help queries like "React components".
