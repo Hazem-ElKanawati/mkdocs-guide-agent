@@ -33,24 +33,23 @@ If you omit the title, MkDocs will use the Markdown file’s first heading as th
 mkdocs gh-deploy
 ```
 
-MkDocs builds the site, uses **ghp‑import** to push the output to the `gh-pages` branch of the same repository. You can see all options with `mkdocs gh-deploy --help`【source: docs/user-guide/deploying-your-docs.md】.
+MkDocs builds the site, then uses **ghp‑import** to push the output to the `gh-pages` branch of the same repository. You can see all options with `mkdocs gh-deploy --help`【source: docs/user-guide/deploying-your-docs.md】.
 
-**User/Organization Pages** (site lives in `<username>.github.io`)  
-1. Keep a separate repository for the pages site.  
-2. After updating your docs, change to the pages repo and run:
+**User/Organization Pages**  
+If you need to deploy to a `username.github.io` repository, run the command from that repo and point to your project’s `mkdocs.yml`:
 
 ```sh
-cd ../<username>.github.io/
+cd ../username.github.io/
 mkdocs gh-deploy --config-file ../my-project/mkdocs.yml --remote-branch master
 ```
 
-This tells MkDocs to use the configuration from your project and to push to the `master` branch of the pages repository【source: docs/user-guide/deploying-your-docs.md】.
+(Replace `username` and paths as appropriate.)【source: docs/user-guide/deploying-your-docs.md】
 
 ## time_only: What's today's date?
 
 - **tool**: `get_time`  
   **args**: `{"timezone": "local"}`  
-  **result**: Wednesday 09 December 2026, 18:41:26 (Egypt Standard Time) ...
+  **result**: Wednesday 09 December 2026, 18:47:25 (Egypt Standard Time) ...
 
 **answer**: Today's date is **Wednesday, 9 December 2026**.
 
@@ -58,36 +57,20 @@ This tells MkDocs to use the configuration from your project and to push to the 
 
 - **tool**: `get_time`  
   **args**: `{"timezone": "local"}`  
-  **result**: Wednesday 09 December 2026, 18:41:36 (Egypt Standard Time) ...
+  **result**: Wednesday 09 December 2026, 18:47:27 (Egypt Standard Time) ...
 
-- **tool**: `search_mkdocs_docs`  
-  **args**: `{"query": "copyright mkdocs.yml"}`  
-  **result**: Source: docs/user-guide/README.md | section: User Guide | score: 0.650 [README.md | User Guide] Building Documentation with MkDocs The MkDocs User Guide provides documentation for users of MkDocs. See [Getting Started] for an introductory tutorial. You can jump directly to a page listed below, or use the *next* and *previous* buttons in the navigation bar at the top of the page to move through the ...
-
-- **tool**: `search_mkdocs_docs`  
-  **args**: `{"query": "copyright year mkdocs.yml"}`  
-  **result**: Source: docs/user-guide/writing-your-docs.md | section: Writing your docs > Writing with Markdown > Meta-Data | score: 0.624 [writing-your-docs.md | Writing your docs > Writing with Markdown > Meta-Data] MkDocs includes support for both YAML and MultiMarkdown style meta-data (often called front-matter). Meta-data consists of a series of keywords and values defined at the beginning of a Markdown do ...
-
-- **tool**: `search_mkdocs_docs`  
-  **args**: `{"query": "copyright"}`  
-  **result**: Source: docs/user-guide/configuration.md | section: Configuration > Project information > copyright | score: 0.663 [configuration.md | Configuration > Project information > copyright] Set the copyright information to be included in the documentation by the theme. **default**: `null` --- Source: docs/user-guide/writing-your-docs.md | section: Writing your docs > Writing with Markdown > Internal lin ...
-
-**answer**: Add a `copyright` entry in your **mkdocs.yml**, e.g.:
-
-```yaml
+**answer**: ```yaml
 # mkdocs.yml
-site_name: My Docs
+site_name: My Documentation
 # …
-copyright: "© 2026 My Company"
+copyright: "© 2026 Your Name"
 ```
-
-*(Source: *configuration.md* – “Project information > copyright”)*
 
 ## no_tool: Hi, what can you help me with?
 
 - *(no tool call)*
 
-**answer**: I can answer concise questions about installing, configuring, and using MkDocs—such as `mkdocs.yml` settings, navigation, themes, plugins, the CLI, and deployment—by pulling information directly from the official MkDocs documentation.
+**answer**: I can answer concise questions about installing, configuring, and using MkDocs—such as `mkdocs.yml` settings, navigation, themes, extensions, plugins, the CLI, and deployment—by pulling information directly from the official MkDocs documentation.
 
 ## not_in_docs: Does MkDocs support React components out of the box?
 
@@ -96,7 +79,7 @@ copyright: "© 2026 My Company"
   **result**: Source: docs/user-guide/choosing-your-theme.md | section: Choosing your Theme > readthedocs | score: 0.444 [choosing-your-theme.md | Choosing your Theme > readthedocs] A clone of the default theme used by the [Read the Docs] service, which offers the same restricted feature set as its parent theme. Like its parent theme, only two levels of navigation are supported. ReadTheDocs In addition to the d ...
 
 - **tool**: `search_mkdocs_docs`  
-  **args**: `{"query": "custom JavaScript"}`  
-  **result**: Source: docs/user-guide/customizing-your-theme.md | section: Customizing Your Theme > Using the docs_dir | score: 0.616 [customizing-your-theme.md | Customizing Your Theme > Using the docs_dir] The [extra_css] and [extra_javascript] configuration options can be used to make tweaks and customizations to existing themes. To use these, you simply need to include either CSS or JavaScript files within  ...
+  **args**: `{"query": "React"}`  
+  **result**: Source: docs/user-guide/configuration.md | section: Configuration > Live Reloading > strict | score: 0.495 [configuration.md | Configuration > Live Reloading > strict] Determines how warnings are handled. Set to `true` to halt processing when a warning is raised. Set to `false` to print a warning and continue processing. This is also available as a command line flag: `--strict`. **default**: `fals ...
 
-**answer**: No. MkDocs generates static HTML from Markdown and does not include built‑in support for rendering React components. You can only add custom JavaScript (e.g., a React bundle) manually via `extra_javascript` or a theme’s `custom_dir` — but that requires you to set up the React build yourself. 【customizing-your-theme.md】
+**answer**: I don’t know.
