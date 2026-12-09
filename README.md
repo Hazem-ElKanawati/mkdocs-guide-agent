@@ -55,7 +55,8 @@ Same code, same embedding model (`nomic-embed-text-v1.5`, ONNX instead of Ollama
 llm: openai/gpt-oss-120b | embeddings: FastEmbedEmbeddings
 108 chunks from 9 pages | vectors in store: 108
 PASS time_only_no_search
-PASS both_tools_calls_time
+PASS both_tools_calls_both
+PASS docs_only_used_search
 PASS both_tools_has_current_year
 PASS no_tool_no_calls
 ```
@@ -65,21 +66,32 @@ locally — the graph, the tools, the prompts and the retrieval are identical.)*
 
 | # | Question | Tools called | Answer (abridged) |
 |---|---|---|---|
-| 1 | How do I add a page to the navigation? | `search_mkdocs_docs("add a page to navigation mkdocs")` | `nav:` YAML block, "if you omit the title MkDocs uses the first heading", cites *Configure Pages and Navigation* |
-| 2 | How do I deploy my site to GitHub Pages? | `search_mkdocs_docs("deploy to GitHub Pages")` | `mkdocs gh-deploy`, project pages vs user pages, cites `deploying-your-docs.md` |
+| 1 | How do I add a page to the navigation? | `search_mkdocs_docs("add a page to navigation mkdocs")` | `nav:` YAML block, "paths are relative to `docs_dir`", cites *Configure Pages and Navigation* |
+| 2 | How do I deploy my site to GitHub Pages? | `search_mkdocs_docs("deploy to GitHub Pages")` | `mkdocs gh-deploy` from the repo's main branch, cites `deploying-your-docs.md` |
 | 3 | What's today's date? | `get_time("local")` — **no search** | "Wednesday, 9 December 2026" |
-| 4 | Copyright line with the current year | `get_time` → `search_mkdocs_docs` ×3 | `copyright: "© 2026 My Company"` — the current year came from the tool, not the model |
+| 4 | Copyright line with the current year | `get_time` + 5 × `search_mkdocs_docs` | `copyright:` under *Project information*, YAML with **2026** — the year came from the tool |
 | 5 | Hi, what can you help me with? | **no tool** | one-paragraph capability answer |
-| 6 | Does MkDocs support React components? | `search_mkdocs_docs` ×2 | "No … you can add a JS bundle via `extra_javascript`" |
+| 6 | Does MkDocs support React components? | 4 × `search_mkdocs_docs` | "no built-in support … embed custom JS or use a build step" |
 
 Full text in `results/traces.md`, machine-readable in `results/traces.json`, graph in `results/graph.png`.
 
-**Something the traces expose (good to have an answer ready):** question 4 needed *three* searches.
-The first query ("copyright mkdocs.yml") ranked `README.md` (0.650) above the right chunk
-(`configuration.md > copyright`, 0.663) — the retriever is noisy for one-word intents, and the
-**agent recovered by rephrasing** and finally querying just "copyright". A fixed `rag()` pipeline
-would have answered from `README.md` and been wrong; retrieval-as-a-tool fixed it. The proper
-next step would be a cross-encoder reranker over the top-20.
+**Something the traces expose (good to have an answer ready):** this is the most interesting result
+in the whole lab, because it is a real eval loop:
+
+| Run | Q4 (`copyright` + current year) tool pattern | Verdict |
+|---|---|---|
+| 1 | `get_time` + 3 searches, found `configuration.md > copyright` on the 3rd | correct |
+| 2 | `get_time` **only** — answered from memory | **wrong process**, the old check passed anyway |
+| 3 | `get_time` **only** again, even with "you MUST search" in the prompt | **wrong process** |
+| 4 | `get_time` + 5 searches, with a worked example in the prompt | correct |
+
+Two lessons, both straight from the lab's own warning: (a) my first assertion only checked that
+`get_time` was called, so it printed PASS for a run that never consulted the docs — **a test that
+cannot fail is not a test**; (b) prompt-only grounding is not a guarantee, which is why the assertion
+now requires **both** tools and the prompt carries a worked example. On top of that, retrieval is
+noisy: for "copyright mkdocs.yml" the first hit was `README.md` (0.650) rather than
+`configuration.md > copyright` (0.663), so the agent re-queried — exactly the behaviour a fixed
+`rag()` pipeline cannot produce.
 
 ## Deliverable 1 — Chunking method
 

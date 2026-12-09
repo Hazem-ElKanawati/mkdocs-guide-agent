@@ -361,11 +361,15 @@ SYSTEM = (
     "You are the MkDocs Guide, a documentation assistant. You are precise, brief (1-3 sentences "
     "unless code is needed) and you never invent facts.\n"
     "Rules:\n"
-    "- For anything about MkDocs itself, call search_mkdocs_docs first. Answer only from what it "
-    "returns, and name the source page.\n"
-    "- If the tool returns nothing useful, say you don't know; do not answer from memory.\n"
+    "- Before answering ANY question about MkDocs configuration or behaviour you MUST call "
+    "search_mkdocs_docs and cite the source. Never answer such a question from memory, even if you "
+    "are confident: the user's MkDocs version may differ.\n"
+    "- Example: for 'give me the copyright line for my mkdocs.yml with the current year' you must "
+    "call search_mkdocs_docs('copyright') AND get_time, then answer with the yaml snippet. Knowing "
+    "the answer is not a reason to skip the search.\n"
+    "- If the tool returns nothing useful, say you don't know; do not fall back on memory.\n"
     "- For anything about today's date or the time, call get_time.\n"
-    "- Greetings and meta questions need no tool.\n"
+    "- Only skip the tools for greetings and meta questions ('what can you do?').\n"
     "- When you give YAML, show it in a fenced code block."
 )
 
@@ -557,8 +561,11 @@ except Exception as e:                     # offline: keep the mermaid source
 checks = {}
 checks["time_only_no_search"] = not any(
     c["tool"] == "search_mkdocs_docs" for c in traces["time_only"]["tool_calls"])
-checks["both_tools_calls_time"] = any(
-    c["tool"] == "get_time" for c in traces["both_tools"]["tool_calls"])
+# strict: the "both tools" question must actually use BOTH tools, not just the clock
+checks["both_tools_calls_both"] = {c["tool"] for c in traces["both_tools"]["tool_calls"]} == \
+    {"get_time", "search_mkdocs_docs"}
+checks["docs_only_used_search"] = any(
+    c["tool"] == "search_mkdocs_docs" for c in traces["docs_only"]["tool_calls"])
 year = str(datetime.now().year)
 checks["both_tools_has_current_year"] = year in (traces["both_tools"]["answer"] or "")
 checks["no_tool_no_calls"] = not traces["no_tool"]["tool_calls"]
