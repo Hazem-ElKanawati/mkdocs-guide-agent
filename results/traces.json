@@ -1,0 +1,32 @@
+{
+  "docs_only": {
+    "question": "How do I add a page to the navigation?",
+    "tool_calls": [],
+    "answer": "ERROR: 'list' object has no attribute 'strip'"
+  },
+  "docs_only_2": {
+    "question": "How do I deploy my site to GitHub Pages?",
+    "tool_calls": [],
+    "answer": "ERROR: 'list' object has no attribute 'strip'"
+  },
+  "time_only": {
+    "question": "What's today's date?",
+    "tool_calls": [],
+    "answer": "ERROR: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+  },
+  "both_tools": {
+    "question": "Give me the copyright line for my mkdocs.yml with the current year.",
+    "tool_calls": [],
+    "answer": "ERROR: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+  },
+  "no_tool": {
+    "question": "Hi, what can you help me with?",
+    "tool_calls": [],
+    "answer": "ERROR: 'list' object has no attribute 'strip'"
+  },
+  "not_in_docs": {
+    "question": "Does MkDocs support React components out of the box?",
+    "tool_calls": [],
+    "answer": "ERROR: 'list' object has no attribute 'strip'"
+  }
+}
